@@ -1,0 +1,39 @@
+
+name: Inspect Novel Studio Source
+
+on:
+  workflow_dispatch:
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check source ZIP
+        run: |
+          ZIP="novel-studio-foundation-v0.5.0-android.zip"
+          if [ ! -f "$ZIP" ]; then
+            echo "Source ZIP tidak ditemukan!"
+            exit 1
+          fi
+
+          echo "=== ZIP CONTENTS ==="
+          unzip -l "$ZIP"
+
+      - name: Extract and inspect
+        run: |
+          mkdir extracted
+          unzip -q novel-studio-foundation-v0.5.0-android.zip -d extracted
+
+          echo "=== PROJECT FILES ==="
+          find extracted -maxdepth 5 -type f | sort | head -200
+
+          echo "=== PACKAGE JSON FILES ==="
+          find extracted -name package.json -not -path '*/node_modules/*' -print
+
+          echo "=== CAPACITOR CONFIG FILES ==="
+          find extracted -iname '*capacitor*config*' -print
+          
