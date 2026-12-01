@@ -34,6 +34,45 @@ jobs:
           mkdir source
           unzip -q novel-studio-foundation-v0.5.0-android.zip -d source
 
+      
+      - name: Fix internal workspace versions
+        working-directory: source
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+
+          const files = [
+            'apps/web/package.json',
+            'packages/project-format/package.json',
+            'packages/storage-indexeddb/package.json'
+          ];
+
+          const names = [
+            '@novel-studio/core',
+            '@novel-studio/project-format',
+            '@novel-studio/storage-indexeddb'
+          ];
+
+          for (const file of files) {
+            const pkg = JSON.parse(fs.readFileSync(file, 'utf8'));
+
+            for (const section of ['dependencies', 'devDependencies']) {
+              if (!pkg[section]) continue;
+
+              for (const name of names) {
+                if (pkg[section][name]) {
+                  pkg[section][name] = '0.5.0';
+                }
+              }
+            }
+
+            fs.writeFileSync(file, JSON.stringify(pkg, null, 2) + '\n');
+          }
+
+          console.log('Workspace versions aligned to 0.5.0');
+          NODE
+          
+
       - name: Install dependencies
         working-directory: source
         run: npm install
