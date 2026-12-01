@@ -27,10 +27,10 @@ jobs:
           java-version: '21'
 
       - name: Setup Android SDK
-        uses: 
+        uses: android-actions/setup-android@v4
 
       - name: Extract source ZIP
-        run: |uses: android-actions/setup-android@v4
+        run: |
           mkdir source
           unzip -q novel-studio-foundation-v0.5.0-android.zip -d source
 
